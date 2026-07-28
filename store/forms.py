@@ -72,14 +72,34 @@ class ProductForm(forms.ModelForm):
         return price
 
 
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+    def __init__(self, attrs=None, **kwargs):
+        attrs = attrs.copy() if attrs else {}
+        attrs.setdefault("accept", "image/*")
+        super().__init__(attrs=attrs, **kwargs)
+
+    def value_from_datadict(self, data, files, name):
+        if not hasattr(files, "getlist"):
+            return files.get(name)
+        return files.getlist(name)
+
+
 class MultiImageField(forms.FileField):
     """Allows a plain <input multiple> to validate as a list of files."""
+    widget = MultipleFileInput
+
     def clean(self, data, initial=None):
-        return data
+        if not data:
+            return []
+        if isinstance(data, (list, tuple)):
+            return [super().clean(item, initial) for item in data]
+        return [super().clean(data, initial)]
 
 
 class ProductImagesForm(forms.Form):
     images = MultiImageField(
         required=False,
-        widget=forms.ClearableFileInput(attrs={"multiple": True, "accept": "image/*"}),
+        widget=MultipleFileInput(attrs={"multiple": True, "accept": "image/*"}),
     )
