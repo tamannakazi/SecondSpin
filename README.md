@@ -94,10 +94,6 @@ secondspin_django/
 ```
 
 
-Most likely culprits, roughly in order of likelihood:
-- A missing `{% load static %}` or template variable typo — Django will
-  show you the exact template and line number.
-- Forgetting `pip install -r requirements.txt` inside an activated venv.
-- Running `runserver` before `makemigrations`/`migrate`.
+
 
 
