@@ -1,0 +1,35 @@
+{% extends "store/base.html" %}
+{% block title %}My Cart{% endblock %}
+{% block content %}
+<h3 class="mb-3">My Cart</h3>
+{% if items %}
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+        <tr>
+            <td><a href="{% url 'product_detail' i.product.id %}">{{ i.product.name }}</a></td>
+            <td>{{ i.product.category }}</td>
+            <td>₹{{ i.product.price }}</td>
+            <td>{{ i.quantity }}</td>
+            <td>₹{{ i.subtotal }}</td>
+            <td>
+                <form method="post" action="{% url 'remove_from_cart' i.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<div class="d-flex justify-content-between align-items-center">
+    <h4>Total: ₹{{ total }}</h4>
+    <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg">Proceed to Checkout</a>
+</div>
+{% else %}
+<p class="text-muted">Your cart is empty. <a href="{% url 'index' %}">Browse products</a>.</p>
+{% endif %}
+{% endblock %}

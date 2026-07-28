@@ -1,0 +1,21 @@
+{% extends "store/base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h3 class="mb-3">All Users</h3>
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge bg-secondary">{{ u.role }}</span></td>
+            <td>{{ u.date_joined }}</td>
+            <td><a href="{% url 'view_user' u.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

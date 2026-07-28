@@ -1,0 +1,44 @@
+{% extends "store/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h3 class="mb-3">All Orders</h3>
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Payment</th><th>Order Status</th><th>Placed</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+        <tr>
+            <td><a href="{% url 'order_detail' o.id %}">#{{ o.id }}</a></td>
+            <td>{{ o.customer.username }}</td>
+            <td>₹{{ o.total_amount }}</td>
+            <td><span class="badge {% if o.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ o.get_payment_status_display }}</span></td>
+            <td><span class="badge bg-secondary">{{ o.get_order_status_display }}</span></td>
+            <td>{{ o.created_at }}</td>
+            <td class="text-end">
+                {% if o.payment_status == 'pending' %}
+                <form method="post" action="{% url 'admin_confirm_payment' o.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-primary">Confirm Payment</button>
+                </form>
+                {% endif %}
+                {% if o.payment_status == 'paid' and o.order_status != 'shipped' and o.order_status != 'delivered' %}
+                <form method="post" action="{% url 'admin_dispatch_order' o.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-accent">Dispatch</button>
+                </form>
+                {% endif %}
+                {% if o.order_status == 'shipped' %}
+                <form method="post" action="{% url 'admin_mark_delivered' o.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-success">Mark Delivered</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7" class="text-muted text-center">No orders yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

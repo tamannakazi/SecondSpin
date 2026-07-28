@@ -1,0 +1,46 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<h3 class="mb-3">Order #{{ order.id }}</h3>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-3 mb-3">
+            <h5>Items</h5>
+            <ul class="list-group list-group-flush">
+            {% for i in items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ i.product_name }} &times; {{ i.quantity }}</span>
+                    <span>
+                        <span class="badge bg-secondary me-2">{{ i.get_item_status_display }}</span>
+                        ₹{{ i.subtotal }}
+                    </span>
+                </li>
+            {% endfor %}
+            </ul>
+            <div class="d-flex justify-content-between mt-2 fw-bold fs-5">
+                <span>Total</span><span>₹{{ order.total_amount }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Status</h5>
+            <p class="mb-1">Payment: <span class="badge {% if order.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ order.get_payment_status_display }}</span></p>
+            <p class="mb-1">Order: <span class="badge bg-secondary">{{ order.get_order_status_display }}</span></p>
+            <p class="text-muted small">Delivering to: {{ order.delivery_address }}</p>
+
+            {% if user.is_authenticated and user.role == 'customer' and user.id == order.customer_id %}
+                {% if order.payment_status != 'paid' %}
+                <a href="{% url 'order_payment' order.id %}" class="btn btn-primary w-100 mb-2">Make Payment</a>
+                {% else %}
+                <form method="post" action="{% url 'request_delivery' order.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-accent w-100">Request Delivery</button>
+                </form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

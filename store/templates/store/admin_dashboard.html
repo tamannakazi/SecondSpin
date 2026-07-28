@@ -1,0 +1,73 @@
+{% extends "store/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-3">Admin Dashboard</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 text-center shadow-sm">
+            <div class="fs-3 fw-bold">{{ pending_count }}</div>
+            <div class="text-muted">Pending Approvals</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center shadow-sm">
+            <div class="fs-3 fw-bold">{{ user_count }}</div>
+            <div class="text-muted">Total Users</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center shadow-sm">
+            <div class="fs-3 fw-bold">{{ order_count }}</div>
+            <div class="text-muted">Total Orders</div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search by product name...">
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="approved" {% if filters.status == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="rejected" {% if filters.status == 'rejected' %}selected{% endif %}>Rejected</option>
+            <option value="sold" {% if filters.status == 'sold' %}selected{% endif %}>Sold</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Search</button></div>
+</form>
+
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>Product</th><th>Seller</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in products %}
+        <tr>
+            <td><a href="{% url 'product_detail' p.id %}">{{ p.name }}</a></td>
+            <td>{{ p.seller.username }}</td>
+            <td>{{ p.category }}</td>
+            <td>₹{{ p.price }}</td>
+            <td><span class="badge badge-status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+            <td class="text-end">
+                {% if p.status == 'pending' %}
+                <form method="post" action="{% url 'approve_product' p.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-primary">Approve</button>
+                </form>
+                <form method="post" action="{% url 'reject_product' p.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-muted text-center">No products found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

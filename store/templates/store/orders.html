@@ -1,0 +1,26 @@
+{% extends "store/base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<h3 class="mb-3">My Orders</h3>
+{% if orders %}
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>#</th><th>Total</th><th>Payment</th><th>Status</th><th>Placed</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+        <tr>
+            <td>#{{ o.id }}</td>
+            <td>₹{{ o.total_amount }}</td>
+            <td><span class="badge {% if o.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ o.get_payment_status_display }}</span></td>
+            <td><span class="badge bg-secondary">{{ o.get_order_status_display }}</span></td>
+            <td>{{ o.created_at }}</td>
+            <td><a href="{% url 'order_detail' o.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted">You haven't placed any orders yet.</p>
+{% endif %}
+{% endblock %}

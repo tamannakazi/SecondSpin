@@ -1,0 +1,27 @@
+{% extends "store/base.html" %}
+{% block title %}Log In{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4 shadow-sm">
+            <h3 class="mb-3">Log In</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Username or Email</label>
+                    <input type="text" name="username" class="form-control" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Log In</button>
+            </form>
+            <p class="mt-3 mb-0 small text-muted">Don't have an account? <a href="{% url 'register' %}">Sign up</a></p>
+            <hr>
+            <p class="small text-muted mb-0">Demo accounts (after running <code>python manage.py seed</code>):<br>
+            admin / admin123 &nbsp;·&nbsp; priya_seller / seller123 &nbsp;·&nbsp; anita_customer / customer123</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

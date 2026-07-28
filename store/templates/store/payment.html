@@ -1,0 +1,47 @@
+{% extends "store/base.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm">
+            <h3 class="mb-3">Payment for Order #{{ order.id }}</h3>
+            <ul class="list-group list-group-flush mb-3">
+            {% for i in items %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ i.product_name }} &times; {{ i.quantity }}</span>
+                    <span>₹{{ i.subtotal }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+            <h4 class="mb-3">Total Due: ₹{{ order.total_amount }}</h4>
+
+            {% if stripe_ready %}
+            <p class="small text-muted">You'll be redirected to Stripe's secure checkout to complete payment.</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary w-100">Pay with Stripe</button>
+            </form>
+            {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Payment Method</label>
+                    <select name="payment_method" class="form-select">
+                        <option value="Credit/Debit Card">Credit / Debit Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Net Banking">Net Banking</option>
+                        <option value="Cash on Delivery">Cash on Delivery</option>
+                    </select>
+                </div>
+                <p class="small text-muted">
+                    No Stripe API key is configured yet, so this is a simulated payment for demo
+                    purposes — no real payment is processed. Add <code>STRIPE_SECRET_KEY</code> and
+                    <code>STRIPE_PUBLIC_KEY</code> as environment variables to switch to real Stripe checkout.
+                </p>
+                <button type="submit" class="btn btn-primary w-100">Pay Now</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

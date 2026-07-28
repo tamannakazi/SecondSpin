@@ -1,0 +1,33 @@
+{% extends "store/base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h3 class="mb-3">Checkout</h3>
+<div class="row">
+    <div class="col-md-7">
+        <div class="card p-3 mb-3">
+            <h5>Order Summary</h5>
+            <ul class="list-group list-group-flush">
+            {% for i in items %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ i.product.name }} &times; {{ i.quantity }}</span>
+                    <span>₹{{ i.subtotal }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+            <div class="d-flex justify-content-between mt-2 fw-bold fs-5">
+                <span>Total</span><span>₹{{ total }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card p-3">
+            <h5>Delivery Address</h5>
+            <form method="post">
+                {% csrf_token %}
+                <textarea name="address" class="form-control mb-3" rows="4" placeholder="Enter delivery address" required>{{ user.address }}</textarea>
+                <button type="submit" class="btn btn-primary w-100">Place Order</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

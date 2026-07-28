@@ -1,0 +1,65 @@
+{% extends "store/base.html" %}
+{% block title %}Browse{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Give it a Second Spin ♻️</h1>
+    <p class="mb-0">Affordable, eco-friendly second-hand clothing, accessories, books &amp; household goods — browse what the community is thrifting today.</p>
+</div>
+
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-md-4">
+        <label class="form-label small">Search</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search products...">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Category</label>
+        <select name="category" class="form-select">
+            <option value="">All</option>
+            {% for value, label in categories %}
+            <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Condition</label>
+        <select name="condition" class="form-select">
+            <option value="">Any</option>
+            {% for value, label in conditions %}
+            <option value="{{ value }}" {% if filters.condition == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small">Max Price (₹)</label>
+        <input type="number" name="max_price" value="{{ filters.max_price }}" class="form-control" min="0">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100" type="submit">Filter</button>
+    </div>
+</form>
+
+{% if products %}
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for p in products %}
+    <div class="col">
+        <div class="card product-card h-100 shadow-sm">
+            <a href="{% url 'product_detail' p.id %}">
+                {% if p.primary_image %}
+                <img src="{{ p.primary_image.image.url }}" class="card-img-top" alt="{{ p.name }}">
+                {% else %}
+                <div class="no-image-placeholder">📦</div>
+                {% endif %}
+            </a>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title"><a href="{% url 'product_detail' p.id %}" class="text-decoration-none">{{ p.name }}</a></h5>
+                <p class="mb-1"><span class="badge badge-condition">{{ p.condition }}</span> <span class="badge bg-secondary">{{ p.category }}</span></p>
+                <p class="fw-bold fs-5 mt-auto mb-0">₹{{ p.price }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No products match your search yet. Try adjusting the filters.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "store/base.html" %}
+{% block title %}My Shop{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">My Shop</h3>
+    <a href="{% url 'add_product' %}" class="btn btn-primary">+ List New Product</a>
+</div>
+
+<ul class="nav nav-tabs mb-3" id="shopTabs">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#products-tab">My Products</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#orders-tab">Incoming Orders</button></li>
+</ul>
+
+<div class="tab-content">
+<div class="tab-pane fade show active" id="products-tab">
+{% if products %}
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in products %}
+        <tr>
+            <td><a href="{% url 'product_detail' p.id %}">{{ p.name }}</a></td>
+            <td>{{ p.category }}</td>
+            <td>₹{{ p.price }}</td>
+            <td><span class="badge badge-status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+            <td class="text-end">
+                <a href="{% url 'edit_product' p.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <form method="post" action="{% url 'delete_product' p.id %}" class="d-inline" onsubmit="return confirm('Delete this product?');">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted">You haven't listed any products yet.</p>
+{% endif %}
+</div>
+
+<div class="tab-pane fade" id="orders-tab">
+{% if orders %}
+<div class="table-responsive">
+<table class="table align-middle bg-white">
+    <thead><tr><th>Product</th><th>Customer</th><th>Qty</th><th>Payment</th><th>Item Status</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+        <tr>
+            <td>{{ o.product_name }}</td>
+            <td>{{ o.order.customer.username }}</td>
+            <td>{{ o.quantity }}</td>
+            <td><span class="badge {% if o.order.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ o.order.get_payment_status_display }}</span></td>
+            <td><span class="badge bg-secondary">{{ o.get_item_status_display }}</span></td>
+            <td class="text-end">
+                {% if o.item_status == 'placed' %}
+                <form method="post" action="{% url 'seller_confirm_order' o.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-primary">Confirm</button>
+                </form>
+                {% elif o.item_status == 'confirmed' %}
+                <form method="post" action="{% url 'seller_dispatch_order' o.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-accent">Mark Shipped</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted">No orders yet for your products.</p>
+{% endif %}
+</div>
+</div>
+{% endblock %}
